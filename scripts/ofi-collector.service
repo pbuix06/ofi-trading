@@ -1,0 +1,33 @@
+[Unit]
+Description=OFI Trading — Bybit WebSocket Data Collector
+Documentation=https://github.com/phongbui/ofi-trading
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/ofi-trading
+
+# Load secrets from env file; never commit the real .env
+EnvironmentFile=/opt/ofi-trading/.env
+
+ExecStart=/opt/ofi-trading/.venv/bin/python -m data.collectors.bybit
+
+# Restart on any non-zero exit; 10s cool-down avoids tight crash loops
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ofi-collector
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
