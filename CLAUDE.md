@@ -18,7 +18,7 @@ Port to CME Micro futures (MES/MNQ) in Phase 6 if live crypto achieves breakeven
 ## PINNED VERSIONS
 | Library | Version |
 |---------|---------|
-| Python | 3.11 |
+| Python | 3.12 |
 | hftbacktest | 2.4.4 |
 | nautilus_trader | 1.226.x |
 | numba | ≥0.59 |
