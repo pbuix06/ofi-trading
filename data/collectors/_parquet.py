@@ -80,7 +80,11 @@ class DailyParquetWriter:
         self._lock = threading.Lock()
         self._current_date: str | None = None
         self._buffers: dict[str, list] = {s: [] for s in _STREAM_NAMES}
-        self._flush_every = 20_000  # rows per stream before auto-flush
+        self._flush_every = {
+            "depth": 20_000,   # ~30s at 630 rows/s
+            "trades": 1_000,   # ~2min at ~8 rows/s
+            "book_ticker": 500,  # ~2min at ~4 rows/s
+        }
         # Each flush writes a fresh, self-contained part file — never re-reads the
         # day's data (the old read+concat-on-every-flush was O(n²) and could
         # corrupt the whole day on a hard kill).  A per-process session id keeps
@@ -116,7 +120,7 @@ class DailyParquetWriter:
                 self._flush_all()  # rotate
             self._current_date = today
             self._buffers[stream].extend(rows)
-            if len(self._buffers[stream]) >= self._flush_every:
+            if len(self._buffers[stream]) >= self._flush_every[stream]:
                 self._write_stream(stream)
 
     def _flush_all(self) -> None:
